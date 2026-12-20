@@ -1,0 +1,483 @@
+{
+  "schema": "bastionvault.local-e2e-trace/v1",
+  "generatedAt": "2026-12-20T20:03:03.080Z",
+  "generator": "scripts/export-sandbox-trace.ts",
+  "environment": {
+    "network": "hardhat (in-process EDR) + local FHEVM mock deployed by @fhevm/hardhat-plugin-v3",
+    "chainId": 31337,
+    "versions": {
+      "hardhat": "3.25.0",
+      "@fhevm/solidity": "0.14.9",
+      "@fhevm/hardhat-plugin-v3": "0.14.1",
+      "@fhevm/sdk": "0.14.9",
+      "viem": "2.55.19",
+      "solc": "0.8.27"
+    },
+    "disclaimer": "Recorded on a local Hardhat FHEVM mock (cleartext coprocessor, chainId 31337). Real FHEVM handle format — not BSC testnet."
+  },
+  "actors": {
+    "owner": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "agent": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "merchant": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+    "merchant2": "0x90F79bf6EB2c4f870365E785982E1f101E93b906",
+    "auditor": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65",
+    "stranger": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc"
+  },
+  "contracts": {
+    "MockConfidentialUSD": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "BastionVault": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
+  },
+  "steps": [
+    {
+      "id": "deploy-token",
+      "label": "Deploy MockConfidentialUSD (cUSDm, 6 decimals)",
+      "from": "owner",
+      "call": "new MockConfidentialUSD()",
+      "status": "success",
+      "txHash": "0x0c9003bcad0c256ed7411663a111a0823e0936a591b2faa15ada0ed0a56c2f4b",
+      "block": 27,
+      "gasUsed": "1464461"
+    },
+    {
+      "id": "deploy-vault",
+      "label": "Deploy BastionVault",
+      "from": "owner",
+      "call": "new BastionVault(token, owner)",
+      "status": "success",
+      "txHash": "0xce25d80ebb7766cfae986b1da0967ddbfb22bc308f679ed1f4a88ea0a1da90d9",
+      "block": 28,
+      "gasUsed": "2791724"
+    },
+    {
+      "id": "mint",
+      "label": "Mint 1,000 cUSDm to the vault",
+      "from": "owner",
+      "call": "mint(vault, 1000000000)",
+      "status": "success",
+      "txHash": "0x706e2878229a23979ec8a46494dd889ab33ca89905511dd03b825ff465ce5c37",
+      "block": 29,
+      "gasUsed": "321409",
+      "hcu": {
+        "global": 162064,
+        "maxDepth": 162032
+      },
+      "resultHandles": [
+        {
+          "name": "token.balanceOf(vault)",
+          "handle": "0xe4ceb640aeef62689873dda56d60c3f7ef47fa84ffff0000000000007a690500"
+        }
+      ],
+      "events": [
+        "ConfidentialTransfer(from=0x0000000000000000000000000000000000000000, to=vault)"
+      ]
+    },
+    {
+      "id": "allowlist-merchant",
+      "label": "Allowlist the merchant",
+      "from": "owner",
+      "call": "setMerchant(merchant, true)",
+      "status": "success",
+      "txHash": "0x4c5d3f9c2798e61c48a84cebc2d4a5788103c2e5e26efbf3134992b3e30935a6",
+      "block": 30,
+      "gasUsed": "46174",
+      "events": [
+        "MerchantSet(merchant=merchant, allowed=true)"
+      ]
+    },
+    {
+      "id": "configure-agent",
+      "label": "Configure the agent with encrypted caps 5.00 per payment / 20.00 per 24h",
+      "from": "owner",
+      "call": "configureAgent(agent, enc(perTxCap), proof, enc(dailyCap), proof)",
+      "status": "success",
+      "txHash": "0x6c2f4f9104b65ddad35f9ff78684e1246de61993727e3b63ceb6479029663b5a",
+      "block": 31,
+      "gasUsed": "973824",
+      "hcu": {
+        "global": 32,
+        "maxDepth": 32
+      },
+      "encryptedInputs": [
+        {
+          "name": "perTxCap",
+          "plaintext": "5000000",
+          "handle": "0x05467ca3b6fd5ea09de4ba4e01912f14be09f3cc83000000000000007a690500",
+          "inputProofBytes": 327
+        },
+        {
+          "name": "dailyCap",
+          "plaintext": "20000000",
+          "handle": "0xe39a96cd8fc8dbc1bb976e2ab97adcb05291b3b61b000000000000007a690500",
+          "inputProofBytes": 327
+        }
+      ],
+      "resultHandles": [
+        {
+          "name": "policy.perTxCap",
+          "handle": "0x05467ca3b6fd5ea09de4ba4e01912f14be09f3cc83000000000000007a690500"
+        },
+        {
+          "name": "policy.dailyCap",
+          "handle": "0xe39a96cd8fc8dbc1bb976e2ab97adcb05291b3b61b000000000000007a690500"
+        },
+        {
+          "name": "policy.spentInWindow",
+          "handle": "0x31de172899adfb40608cbbf45aa0f8729eda675fa6ff0000000000007a690500"
+        }
+      ],
+      "events": [
+        "AgentConfigured(agent=agent)"
+      ],
+      "outcome": "Policy stored as euint64 handles; caps readable by the owner only, spend also by the agent"
+    },
+    {
+      "id": "pay-1",
+      "label": "Agent pays 1.25 cUSDm for x402:GET /v1/scan#1 (within both caps)",
+      "from": "agent",
+      "call": "pay(merchant, invoiceId, enc(amount), proof)",
+      "status": "success",
+      "txHash": "0x661f9cf5b2243dd901a7b611eee649a772a9f4e172a2018ba594c4b4f5f5a8a2",
+      "block": 32,
+      "gasUsed": "1872740",
+      "hcu": {
+        "global": 1407096,
+        "maxDepth": 785000
+      },
+      "encryptedInputs": [
+        {
+          "name": "amount",
+          "plaintext": "1250000",
+          "handle": "0x7bc2409b558206d2916e2083cf2095d448821fd609000000000000007a690500",
+          "inputProofBytes": 327
+        }
+      ],
+      "resultHandles": [
+        {
+          "name": "receipt#1.amount",
+          "handle": "0x3984413937b804c570801b71a6d923faac2dfbf272ff0000000000007a690500"
+        },
+        {
+          "name": "policy.spentInWindow",
+          "handle": "0x717eaa5fb21ed3e2ce858f5abcc95bd5b577c1f464ff0000000000007a690500"
+        },
+        {
+          "name": "token.balanceOf(merchant)",
+          "handle": "0x1ae3ff15873f146d25c915119958694adf94c1741bff0000000000007a690500"
+        }
+      ],
+      "events": [
+        "ConfidentialTransfer(from=vault, to=merchant)",
+        "PaymentAttempted(receiptId=1, agent=agent, merchant=merchant, invoiceId=0x12e566be9e43d7f778a48f08dc4d4e67461fe76992bb8c8fda84ace9b086dddb)"
+      ],
+      "outcome": "Settled 1.25 cUSDm (within both caps). Receipt #1",
+      "invoice": {
+        "label": "x402:GET /v1/scan#1",
+        "invoiceId": "0x12e566be9e43d7f778a48f08dc4d4e67461fe76992bb8c8fda84ace9b086dddb"
+      }
+    },
+    {
+      "id": "pay-2",
+      "label": "Agent pays 7.50 cUSDm for x402:GET /v1/bulk#2 (over the hidden 5.00 per-payment cap)",
+      "from": "agent",
+      "call": "pay(merchant, invoiceId, enc(amount), proof)",
+      "status": "success",
+      "txHash": "0x4b66d250afa2044f35b0caadda2d1d37ef3ad51a0a35879342a2f5019ddb73e3",
+      "block": 33,
+      "gasUsed": "1750438",
+      "hcu": {
+        "global": 1407064,
+        "maxDepth": 785000
+      },
+      "encryptedInputs": [
+        {
+          "name": "amount",
+          "plaintext": "7500000",
+          "handle": "0x7c3b8470f6240f482595e36fd2d5eb624ed12a86ba000000000000007a690500",
+          "inputProofBytes": 327
+        }
+      ],
+      "resultHandles": [
+        {
+          "name": "receipt#2.amount",
+          "handle": "0xef6cd15899a7c7e154f56a7a4443ce4ffdefcaebbbff0000000000007a690500"
+        },
+        {
+          "name": "policy.spentInWindow",
+          "handle": "0xb2dc6f3279bc19e53aec9ae82ff6be9af483a51c5aff0000000000007a690500"
+        },
+        {
+          "name": "token.balanceOf(merchant)",
+          "handle": "0x4bef1b3e4c06adbbd20d5f4ccbacaa474f35c52334ff0000000000007a690500"
+        }
+      ],
+      "events": [
+        "ConfidentialTransfer(from=vault, to=merchant)",
+        "PaymentAttempted(receiptId=2, agent=agent, merchant=merchant, invoiceId=0x21754f1a3e16571f8d846961f16f59b305aeae8c9d5365a426027203351e267c)"
+      ],
+      "outcome": "Settled an encrypted 0 (over the hidden 5.00 per-payment cap); the tx still succeeded, so observers cannot tell. Receipt #2",
+      "invoice": {
+        "label": "x402:GET /v1/bulk#2",
+        "invoiceId": "0x21754f1a3e16571f8d846961f16f59b305aeae8c9d5365a426027203351e267c"
+      }
+    },
+    {
+      "id": "pay-3",
+      "label": "Agent pays 5.00 cUSDm for x402:GET /v1/scan#3 (exactly the per-payment cap)",
+      "from": "agent",
+      "call": "pay(merchant, invoiceId, enc(amount), proof)",
+      "status": "success",
+      "txHash": "0xb210a1e1dff4e20bc7d4e0e18a4656f457365fe39b9239b74b59935f983c0dc6",
+      "block": 34,
+      "gasUsed": "1830053",
+      "hcu": {
+        "global": 1407064,
+        "maxDepth": 785000
+      },
+      "encryptedInputs": [
+        {
+          "name": "amount",
+          "plaintext": "5000000",
+          "handle": "0x9a848e8e3b72f42a9818788705149a9ff09aad77f7000000000000007a690500",
+          "inputProofBytes": 327
+        }
+      ],
+      "resultHandles": [
+        {
+          "name": "receipt#3.amount",
+          "handle": "0x0790fc3d3619a4538175f009ee21154609860d5982ff0000000000007a690500"
+        },
+        {
+          "name": "policy.spentInWindow",
+          "handle": "0x3006d2543772f04c06799844d4b2c1b23579853775ff0000000000007a690500"
+        },
+        {
+          "name": "token.balanceOf(merchant)",
+          "handle": "0xb70b08e2df086ea98196b6fbaee8d60be511c662b1ff0000000000007a690500"
+        }
+      ],
+      "events": [
+        "ConfidentialTransfer(from=vault, to=merchant)",
+        "PaymentAttempted(receiptId=3, agent=agent, merchant=merchant, invoiceId=0x0f4cd7c99a33c5e75ed471f67cc06f0f085ac879f59d5549820b94957fbbe7c6)"
+      ],
+      "outcome": "Settled 5.00 cUSDm (exactly the per-payment cap). Receipt #3",
+      "invoice": {
+        "label": "x402:GET /v1/scan#3",
+        "invoiceId": "0x0f4cd7c99a33c5e75ed471f67cc06f0f085ac879f59d5549820b94957fbbe7c6"
+      }
+    },
+    {
+      "id": "replay-invoice-1",
+      "label": "Replay invoice x402:GET /v1/scan#1",
+      "from": "agent",
+      "call": "pay(merchant, invoiceId#1, enc(1.25), proof)",
+      "status": "reverted",
+      "revert": "InvoiceAlreadyUsed",
+      "outcome": "Non-zero invoice ids are single-use (replay protection)",
+      "invoice": {
+        "label": "x402:GET /v1/scan#1",
+        "invoiceId": "0x12e566be9e43d7f778a48f08dc4d4e67461fe76992bb8c8fda84ace9b086dddb"
+      }
+    },
+    {
+      "id": "pay-merchant2",
+      "label": "Pay a merchant that is not allowlisted",
+      "from": "agent",
+      "call": "pay(merchant2, invoiceId, enc(1.00), proof)",
+      "status": "reverted",
+      "revert": "MerchantNotAllowed",
+      "outcome": "Only allowlisted payees can be paid",
+      "invoice": {
+        "label": "x402:GET /v1/scan#4",
+        "invoiceId": "0x77002ad3166b8d01a23361e13c2a7e591ba1db0e129f07132cb5c9b5c24533ab"
+      }
+    },
+    {
+      "id": "stranger-pays",
+      "label": "An address without a policy tries to pay",
+      "from": "stranger",
+      "call": "pay(merchant, invoiceId, enc(1.00), proof)",
+      "status": "reverted",
+      "revert": "NotActiveAgent",
+      "outcome": "Only configured, active agents can pay",
+      "invoice": {
+        "label": "x402:GET /v1/scan#5",
+        "invoiceId": "0x3240bdb6efff73e80dfdbbd57f02ec5ea3e6d7a42ff951caeaa333be45901ccc"
+      }
+    },
+    {
+      "id": "set-auditor",
+      "label": "Set the selective-disclosure auditor",
+      "from": "owner",
+      "call": "setAuditor(auditor)",
+      "status": "success",
+      "txHash": "0x46cd1641f24ee785f24208f3446bea5c3bfeb6abc926a46ea5bf92d6c4e55db7",
+      "block": 35,
+      "gasUsed": "45286",
+      "events": [
+        "AuditorSet(auditor=auditor)"
+      ]
+    },
+    {
+      "id": "grant-receipt-1",
+      "label": "Grant the auditor receipt #1",
+      "from": "owner",
+      "call": "grantReceiptAccess(1)",
+      "status": "success",
+      "txHash": "0x79f18f70951172c7c440d90ab6dd2fc8b62b399cc17b61a2943013438b666b33",
+      "block": 36,
+      "gasUsed": "81576"
+    },
+    {
+      "id": "grant-receipt-2",
+      "label": "Grant the auditor receipt #2",
+      "from": "owner",
+      "call": "grantReceiptAccess(2)",
+      "status": "success",
+      "txHash": "0x8c209d10650370d95834805a42423118ee7df342ac9daced118d4071f9a9e1d7",
+      "block": 37,
+      "gasUsed": "81576"
+    },
+    {
+      "id": "grant-receipt-3",
+      "label": "Grant the auditor receipt #3",
+      "from": "owner",
+      "call": "grantReceiptAccess(3)",
+      "status": "success",
+      "txHash": "0x9a70f5ef65ccf6d2da2bc467cc274fee0be4059186903c5dc65f54f0581783e2",
+      "block": 38,
+      "gasUsed": "81576"
+    },
+    {
+      "id": "refresh-policy-access",
+      "label": "Grant the auditor the agent's current policy handles",
+      "from": "owner",
+      "call": "refreshPolicyAccess(agent)",
+      "status": "success",
+      "txHash": "0x74ee9d2e3eb73cd94e8602c345fc2d00c56ee82aeeb38fbfafdb114631f22cf3",
+      "block": 39,
+      "gasUsed": "202547"
+    }
+  ],
+  "handles": [
+    {
+      "label": "policy.perTxCap",
+      "handle": "0x05467ca3b6fd5ea09de4ba4e01912f14be09f3cc83000000000000007a690500",
+      "type": "euint64",
+      "plaintext": "5000000",
+      "acl": {
+        "owner": true,
+        "agent": false,
+        "merchant": false,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "policy.dailyCap",
+      "handle": "0xe39a96cd8fc8dbc1bb976e2ab97adcb05291b3b61b000000000000007a690500",
+      "type": "euint64",
+      "plaintext": "20000000",
+      "acl": {
+        "owner": true,
+        "agent": false,
+        "merchant": false,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "policy.spentInWindow",
+      "handle": "0x3006d2543772f04c06799844d4b2c1b23579853775ff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "6250000",
+      "acl": {
+        "owner": true,
+        "agent": true,
+        "merchant": false,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "receipt#1.amount",
+      "handle": "0x3984413937b804c570801b71a6d923faac2dfbf272ff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "1250000",
+      "acl": {
+        "owner": true,
+        "agent": true,
+        "merchant": true,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "receipt#2.amount",
+      "handle": "0xef6cd15899a7c7e154f56a7a4443ce4ffdefcaebbbff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "0",
+      "acl": {
+        "owner": true,
+        "agent": true,
+        "merchant": true,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "receipt#3.amount",
+      "handle": "0x0790fc3d3619a4538175f009ee21154609860d5982ff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "5000000",
+      "acl": {
+        "owner": true,
+        "agent": true,
+        "merchant": true,
+        "auditor": true,
+        "stranger": false
+      }
+    },
+    {
+      "label": "token.balanceOf(merchant)",
+      "handle": "0xb70b08e2df086ea98196b6fbaee8d60be511c662b1ff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "6250000",
+      "acl": {
+        "owner": false,
+        "agent": false,
+        "merchant": true,
+        "auditor": false,
+        "stranger": false
+      }
+    },
+    {
+      "label": "token.balanceOf(vault)",
+      "handle": "0xc3295db6e1df9a42682f582cb1352883365b2ce88fff0000000000007a690500",
+      "type": "euint64",
+      "plaintext": "993750000",
+      "acl": {
+        "owner": false,
+        "agent": false,
+        "merchant": false,
+        "auditor": false,
+        "stranger": false
+      }
+    }
+  ],
+  "hcu": {
+    "pay": {
+      "global": 1407096,
+      "maxDepth": 785000
+    },
+    "configureAgent": {
+      "global": 32,
+      "maxDepth": 32
+    }
+  },
+  "summary": {
+    "pass": true,
+    "merchantBalance": "6.25",
+    "ownerViewAgentSpent": "6.25",
+    "agentViewOwnSpent": "6.25"
+  }
+}

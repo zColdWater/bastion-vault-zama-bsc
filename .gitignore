@@ -29,3 +29,8 @@ yarn.lock
 !.env.example
 deployments/default.json
 deployments/hardhatMainnet.json
+
+# web console (build output lives in docs/ and IS committed)
+web/.vitest
+web/test-results
+web/playwright-report

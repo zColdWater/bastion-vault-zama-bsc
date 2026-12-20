@@ -1,0 +1,119 @@
+{
+  "numTotalTests": 22,
+  "numPassedTests": 22,
+  "numFailedTests": 0,
+  "startTime": 1797801016698,
+  "success": true,
+  "tests": [
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "1. deploys with an immutable owner, the payment token and no receipts",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "2. stores encrypted caps: owner can decrypt them, the agent can only see its own spend",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "3. settles a payment that fits both caps; only payer, payee and owner can read the receipt",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "4. settles an encrypted 0 (without reverting) when a payment exceeds the per-payment cap",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "5. enforces the rolling 24h budget across several payments",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "6. resets the budget in the next 24h window",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "7. settles 0 and does not consume budget when the vault itself is underfunded",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "8. rejects unknown or revoked agents, non-allowlisted merchants and replayed invoices",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "9. restricts every configuration and treasury function to the owner",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "10. keeps spend when an active agent is reconfigured (lowering a cap cannot reset a budget)",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "11. gives an auditor selective disclosure of policies and receipts",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "12. lets the owner withdraw an encrypted amount of treasury funds",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "13. guards zero addresses, unknown receipts and no-op access refreshes",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "14. mock token: owner-only mint, direct encrypted transfer, and no use of foreign handles",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "15. keeps a payment within the HCU budget — and reproduces the measured 1,407,096 HCU / depth 785,000",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "rolls back every state change of a reverted transaction (EVM atomicity)",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "rejects an encrypted input bound to another sender (input proofs are per contract + user)",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "emits the same public event for approved and rejected payments (no outcome leak)",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/engine.test.ts",
+      "title": "guards uint64 wrap-around: a huge amount cannot overflow the running total past the cap",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/trace-parity.test.ts",
+      "title": "reverts exactly where the contracts reverted, with the same custom error",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/trace-parity.test.ts",
+      "title": "reproduces the measured HCU (global and depth) of every FHE transaction",
+      "status": "passed"
+    },
+    {
+      "suite": "lib/sandbox/trace-parity.test.ts",
+      "title": "ends with the same plaintexts and the same decryptability matrix for every recorded handle",
+      "status": "passed"
+    }
+  ]
+}

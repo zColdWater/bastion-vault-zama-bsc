@@ -2,6 +2,13 @@
 fhevmTemp
 
 # directories
+.vite
+deployments
+docs
+playwright-report
+test-results
+tmp
+web/src/data
 .coverage_artifacts
 .coverage_cache
 .coverage_contracts

@@ -39,11 +39,18 @@
     "keys:bsc-testnet": "node scripts/gen-testnet-keys.ts",
     "lint": "npm run lint:ts && npm run prettier:check",
     "lint:ts": "eslint .",
+    "preflight:bsc-testnet": "hardhat run scripts/preflight-bsc-testnet.ts --network bscTestnet",
     "prettier:check": "prettier --check \"**/*.{js,json,md,ts,yml}\"",
     "prettier:write": "prettier --write \"**/*.{js,json,md,ts,yml}\"",
     "test": "hardhat test",
     "test:coverage": "hardhat test --coverage",
-    "verify:bsc-testnet": "hardhat verify --network bscTestnet"
+    "trace:export": "hardhat run scripts/export-sandbox-trace.ts",
+    "verify:bsc-testnet": "hardhat verify --network bscTestnet",
+    "web:build": "npm --prefix web run build",
+    "web:install": "npm --prefix web ci",
+    "web:smoke": "npm --prefix web run smoke",
+    "web:test": "npm --prefix web test",
+    "web:verify": "npm --prefix web run verify"
   },
   "dependencies": {
     "@fhevm/solidity": "^0.14.9",

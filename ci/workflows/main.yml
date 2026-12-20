@@ -44,3 +44,18 @@ jobs:
       - run: npm run build:ts
       - run: npm test
       - run: npm run test:coverage
+  web-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: 'false'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.x
+      - run: npm ci --prefix web
+      # typecheck + 22 sandbox parity tests + production build into docs/
+      - run: npm --prefix web run build
+      - run: cd web && npx playwright install --with-deps chromium
+      # smoke tests against the built site under the GitHub Pages base path (network checks skipped in CI)
+      - run: cd web && PW_CHANNEL=chromium SKIP_NETWORK=1 npx playwright test
