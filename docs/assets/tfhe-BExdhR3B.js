@@ -1,0 +1,1 @@
+throw Error(`Zama WASM tfhe/v1.5.3 is not bundled: BSC testnet (protocol 0.14) uses TFHE 1.6.2 + TKMS 0.14.3`);

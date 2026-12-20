@@ -1,0 +1,7 @@
+{
+  "network": "bscTestnet",
+  "chainId": 97,
+  "status": "pending-faucet",
+  "contracts": null,
+  "note": "Placeholder. `npm run deploy:bsc-testnet` (repo root) overwrites this file with the deployed addresses; commit + push it and the console switches to BSC Testnet Live mode without a rebuild."
+}
