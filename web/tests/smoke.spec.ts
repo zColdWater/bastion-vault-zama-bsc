@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const NETWORK = !process.env.SKIP_NETWORK;
+/** Origin of the site under test: the local docs/ server, or BASE_URL (e.g. the live GitHub Pages site). */
+const ORIGIN = new URL(process.env.BASE_URL ?? 'http://127.0.0.1:4174/').origin;
 
 /** Fails the test on any console error, uncaught exception or same-origin HTTP error. */
 function watch(page: Page) {
@@ -10,7 +12,7 @@ function watch(page: Page) {
   });
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`));
   page.on('response', (r) => {
-    if (r.status() >= 400 && r.url().startsWith('http://127.0.0.1')) problems.push(`HTTP ${r.status()} ${r.url()}`);
+    if (r.status() >= 400 && r.url().startsWith(ORIGIN)) problems.push(`HTTP ${r.status()} ${r.url()}`);
   });
   page.on('requestfailed', (r) => {
     if (r.url().startsWith('http://127.0.0.1'))
@@ -149,7 +151,7 @@ test.describe('BastionVault console — built site under the GitHub Pages base p
     };
     for (const href of hrefs) {
       if (href.includes('#') && href.split('#')[0] === page.url().split('#')[0]) continue; // in-page anchor
-      if (!href.startsWith('http://127.0.0.1') && !NETWORK) continue;
+      if (!href.startsWith(ORIGIN) && !NETWORK) continue;
       const status = await fetchStatus(href);
       statuses.push(`${String(status)} ${href}`);
       // BscScan / Cloudflare answer automated clients with 403; anything else >= 400 is a broken link.
